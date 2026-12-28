@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security hole (private)
+    url: https://github.com/BlackRelaxoo/foyarr-companion/security/advisories/new
+    about: Please never in a public issue. Only the maintainer sees this report.
+  - name: Something is wrong in the TV app
+    url: https://github.com/BlackRelaxoo/foyarr/issues
+    about: For everything in Foyarr that has nothing to do with Seerr.
+  - name: How to install and set up
+    url: https://github.com/BlackRelaxoo/foyarr-companion#readme
+    about: Steps for Jellyfin and Seerr.

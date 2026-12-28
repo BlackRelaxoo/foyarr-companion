@@ -1,0 +1,83 @@
+name: Bug report
+description: The plugin does not work or says something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Foyarr Companion. English or German, both are fine.
+
+        **This page is public.** Leave out server addresses, email addresses, passwords, API keys and tokens, in pictures too. A security hole does not belong here: [report it privately](https://github.com/BlackRelaxoo/foyarr-companion/security/advisories/new).
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Requested a series in Foyarr
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: If there was a message, please write down its words.
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: Does it happen again?
+      options:
+        - Every time
+        - Sometimes
+        - Only once so far
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: What does "Test connection" say?
+      description: In Jellyfin under Dashboard → Plugins → Foyarr Companion → Settings.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the plugin
+      description: In Jellyfin under Dashboard → Plugins.
+      placeholder: 0.1.0.1
+    validations:
+      required: true
+  - type: input
+    id: jellyfin
+    attributes:
+      label: Jellyfin version
+      placeholder: "12.4"
+    validations:
+      required: true
+  - type: input
+    id: seerr
+    attributes:
+      label: Seerr version
+      description: In Seerr under Settings → About.
+      placeholder: 3.5.2
+    validations:
+      required: true
+  - type: input
+    id: foyarr
+    attributes:
+      label: Foyarr version, if the app is involved
+  - type: textarea
+    id: log
+    attributes:
+      label: Jellyfin's log
+      description: 'Dashboard → Logs. Only the lines with "FoyarrCompanion" or "Foyarr Companion". Please read through them before you paste them.'
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: There is no server address, email address, password, API key or token in this report, nor in its pictures.
+          required: true
