@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+dist/
+artifacts/
+TestResults/
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Never commit: local settings and secrets
+.env
+*.local.json
+appsettings.*.json
