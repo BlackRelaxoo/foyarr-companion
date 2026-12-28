@@ -6,6 +6,12 @@ All notable changes to Foyarr Companion are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
+### Changed
+
+- The first version that is not marked as a test version: 0.1.0-alpha.1 was confirmed on a real server. The plugin itself is the same.
+
 ## [0.1.0-alpha.1] - 2026-12-28
 
 ### Added
