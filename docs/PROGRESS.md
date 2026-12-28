@@ -1,27 +1,43 @@
 # Progress
 
-**Now:** phase 1 is done. **Wait for the owner** before starting phase 2.
+**Now:** phase 2 is built. **Wait for the owner:** switch on GitHub Pages, press the release button for
+`0.1.0-alpha.1`, install it on the real server, say what works.
 
 | Phase | Content | State |
 |---|---|---|
-| 1 | The contract, `docs/API.md` | written, checked against Seerr's and Jellyfin's source; **never tried on a real server**, there is no code yet |
-| 2 | The plugin for Jellyfin 12.x, tests, workflows, README for users | not started |
+| 1 | The contract, `docs/API.md` | done |
+| 2 | The plugin for Jellyfin 12.x, tests, workflows, README for users | built and tried in a test network; **never on the owner's server** |
 
-## Phase 1: the contract
+## What was tested, and what was not
 
-- [x] Rules (`CLAUDE.md`), licence (GPL-3.0-only), `VERSION`
-- [x] `docs/API.md`, version 1: capabilities, me, search, requests, arrivals, titles by season, discover
-      rows, trends, images
-- [ ] The owner passes it on to the Foyarr session and says when phase 2 starts
+| | Tried with | Not tried |
+|---|---|---|
+| Endpoints, errors, caches, limits | Unit and endpoint tests against a fake Seerr, on every push | |
+| Plugin in Jellyfin | Real Jellyfin 12.4 in a container, on every push: installed from the manifest, settings, sign-in, library, restart, switched off | Large libraries; versions after 12.4; Windows |
+| Seerr | Real Seerr 3.5.2 and 3.0.0 by hand (2026-12-28): a request from asking to arriving, declining, quota, rights, blocklist, seasons, rows, pictures. TMDB, Radarr and Sonarr were stand-ins. | Real TMDB data, real downloads, 4K, a Seerr with many users, versions in between |
+| Settings page | Chromium, English and German, in Jellyfin 12.4 | Other browsers, phones |
+| Release workflow | Its steps one by one here, and the package in Jellyfin | The workflow itself: it has never run, and nothing has been on GitHub Pages |
+| Foyarr | — | There is no version of the app that uses the plugin |
 
-### Checked at the source
+## Phase 2: the plugin
 
-| What | Result |
-|---|---|
-| Seerr 3.0.0 to 3.5.2 (`seerr-team/seerr`, MIT; read, nothing copied) | Every field in `docs/API.md` can be delivered. What Seerr lacks is listed there under "Limits". |
-| Jellyfin 12.4 (`jellyfin/jellyfin`, tag `v12.4`) | .NET 10 (`net10.0`, SDK 10.0). `Jellyfin.Controller`, `Jellyfin.Model` and `Jellyfin.Common` 12.4.0 are on NuGet, all GPL-3.0-only. |
+1. [x] Project, CI (build and tests on every push), `docs/LICENSING.md`
+2. [x] Seerr client: timeouts, limits, caches, older versions; tests against a fake Seerr
+3. [x] Endpoints of `docs/API.md`, with tests
+4. [x] Settings page, English and German: address, key (never shown again), "Test connection", cache times
+5. [x] Test in a real Jellyfin 12.4 in a container, in CI
+6. [x] Release workflow (button): zip, checksum, GitHub release, plugin manifest on GitHub Pages
+7. [x] README for users, `SECURITY.md`, bug form, notes for the first release
+8. [ ] The owner: GitHub Pages, release button, test on the real server
+9. [ ] `0.1.0` after the owner has confirmed it on the real server
 
-### Decisions
+Steps only the owner can do:
+
+1. Settings → Pages → Source: **GitHub Actions**. Once, before the first release; the workflow checks it.
+2. Actions → Release → **Run workflow**, on `main`.
+3. Install the plugin as in the README and go through "Please test" in the release notes.
+
+## Decisions
 
 | Decision | Why |
 |---|---|
@@ -34,27 +50,18 @@
 | Seerr's display name of a person is not sent to the app | Seerr falls back to the email address when there is no name |
 | Trends work without a Seerr user | They only show titles the person sees in Jellyfin anyway |
 | Requests are always the normal version, not 4K | The app has no choice for it (Foyarr's `docs/IDEAS.md`) |
+| `0.1.0-alpha.1` is `0.1.0.1` for Jellyfin, `-beta.1` `0.1.0.101`, `-rc.1` `0.1.0.201`, the final `0.1.0` `0.1.0.1000` | Jellyfin compares four numbers and knows no "alpha"; this way updates arrive in the right order. The build refuses any other form. |
+| A new Seerr address drops the saved key | Otherwise whoever can change the address could have the key sent to a server of their own |
+| Cache times have upper limits (progress 30 seconds, rows an hour, trends a day) | The contract promises them to the app |
+| An arrival has the time Seerr closed the request; before Seerr 3.2 the film's file date or the last change of the seasons | Older versions never update the time of a request (seen with a real 3.0.0) |
+| At most 6 calls to Seerr at once and 15 per second; a pause of 10 seconds after 3 failures | Seerr and TMDB stay usable for everybody, and a missing Seerr costs nobody time |
+| The manifest is made from the `manifest-entry.json` of all releases, nothing is committed for it | One source, no bot commits on `main`; deleting a release takes its version out |
+| MD5 in the manifest | Jellyfin knows nothing else there. The SHA-256 is next to the zip in the release. |
 
-## Phase 2: the plugin (plan)
+## Checked at the source
 
-1. [ ] Project, CI (build and tests on every push), `docs/LICENSING.md`
-2. [ ] Seerr client: timeouts, limits, caches, older versions; tests against a fake Seerr
-3. [ ] Endpoints of `docs/API.md`, with tests
-4. [ ] Settings page, English and German: address, key (never shown again), "Test connection", cache times
-5. [ ] Test in a real Jellyfin 12.4 in a container, in CI if feasible
-6. [ ] Release workflow (button): zip, checksum, GitHub release, plugin manifest on GitHub Pages
-7. [ ] README for users, `SECURITY.md`, bug form, notes for the first release
-
-To settle on the way:
-
-| Question | Why |
+| What | Result |
 |---|---|
-| How `0.1.0-alpha.1` becomes a number for Jellyfin | Jellyfin compares plugin versions as `a.b.c.d` and knows no "alpha"; updates must still arrive in the right order |
-| Does Jellyfin 12.4 answer 404 for the path of a plugin that is not there | The app's detection relies on it; to be tested in the container |
-| Which of Seerr's times is best for "arrived since" | Worked out from the source so far; to be tested with the fake Seerr |
-
-Steps only the owner can do, later:
-
-- Switch on GitHub Pages for this repository (needed for the plugin manifest), before the first release.
-- Press the release button.
-- Install the plugin on the real server and say what works.
+| Seerr 3.0.0 to 3.5.2 (`seerr-team/seerr`, MIT; read, nothing copied) | Every field in `docs/API.md` can be delivered. What Seerr lacks is listed there under "Limits". |
+| Jellyfin 12.4 (`jellyfin/jellyfin`, tag `v12.4`) | .NET 10 (`net10.0`, SDK 10.0). `Jellyfin.Controller`, `Jellyfin.Model` and `Jellyfin.Common` 12.4.0 are on NuGet, all GPL-3.0-only. |
+| A plugin that is missing or switched off, in Jellyfin 12.4 | Its paths answer 404 without a body of ours, as the contract says |

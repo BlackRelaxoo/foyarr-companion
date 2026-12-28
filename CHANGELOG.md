@@ -6,6 +6,11 @@ All notable changes to Foyarr Companion are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-12-28
+
 ### Added
 
-- The contract between Foyarr and the plugin, version 1 (`docs/API.md`). No plugin to install yet.
+- Search, requests with progress, arrivals, "Coming soon", trends and pictures from Seerr for the Foyarr app, through Jellyfin and with Jellyfin's sign-in.
+- Requests count for the person who makes them, with their permissions and quota in Seerr.
+- Settings page in English and German with "Test connection". The API key is never shown again after saving.
+- Works with Seerr 3.0 and newer.

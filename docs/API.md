@@ -1,8 +1,8 @@
 # The API between Foyarr and Foyarr Companion
 
-**Contract version 1.** Ready to build against. The plugin itself does not exist yet: nothing here has
-run on a real server. Every field was checked against the source of Seerr (3.0.0 to 3.5.2) and Jellyfin
-12.4. What Seerr cannot deliver is listed under [Limits](#limits-the-app-should-know).
+**Contract version 1.** The plugin answers as described here. It was tried with Jellyfin 12.4 and with Seerr
+3.0.0 and 3.5.2 in a test network, not yet on a real server. What Seerr cannot deliver is listed under
+[Limits](#limits-the-app-should-know).
 
 | Foyarr function | Endpoint |
 |---|---|
@@ -203,7 +203,8 @@ Search and discover rows answer with a [list](#basics) of these:
   and `null`, it is on the server but not in their libraries, or Jellyfin has not scanned it in yet.
 - A film in Jellyfin's library counts as `available` even when Seerr has not noticed it yet; a series
   then counts as `partly_available`.
-- `requestedByMe` says whether this person is one of those who asked. Who else did is never told.
+- `requestedByMe` says whether this person is one of those who asked; a declined request does not count. Who
+  else did is never told.
 
 ## Search
 
@@ -273,9 +274,10 @@ The date that matters for a title that is not out yet; `null` when it is out or 
 | `cinema` | "In cinemas on 12 March" (no digital date known yet) |
 | `tv` | "Starts on 12 March" (first episode of the series or season; `region` is `null`) |
 
-- `digital` wins over `physical`, and both win over `cinema`. An unknown kind: "Out on …".
+- `digital` wins over `physical`, and both win over `cinema`. An unknown kind: "Out on …". A film's first
+  showing on TV counts as `digital`.
 - The date is the one for `region`, else the earliest of any country; `release.region` says which country
-  it belongs to.
+  it belongs to. It is `null` for a film of which TMDB only has one date without a country.
 - A film counts as out as soon as there is a digital or disc release in **any** country, because from then
   on it can be found. Then `state` is `searching`, even if it comes later in the person's own country.
 - If only a cinema date is known and it has passed, nobody can say when the film will be out: `searching`.
@@ -305,7 +307,7 @@ The date that matters for a title that is not out yet; `null` when it is out or 
 | `episodes.aired` | How many have been broadcast; `null` if unknown |
 | `episodes.here` | How many are in Jellyfin's library, counted by the plugin; `null` if Jellyfin does not know the series. Never more than `total`. |
 | `episodes.downloading` | How many are in the download queue |
-| `requestable` | Whether Seerr would accept a request for this season |
+| `requestable` | Whether Seerr would accept a request for this season. It does not once it has found some of its episodes: the rest is up to Sonarr. |
 
 So S4 reads: "Seasons 1 and 2 here, season 3 downloading (5 of 10 episodes)" from `state` `available` for 1
 and 2, and `downloading` with `here` 5 of `total` 10 for 3. For a season with the state `available`, show no
@@ -557,13 +559,16 @@ comes from Seerr's own image cache. If that is off in Seerr, `features` has no `
 | Images need "Enable Image Caching" in Seerr, which is off by default | The plugin's settings page will point it out |
 | "Preparing" is worked out: the download is finished, the title is not in the library yet | After the import and before the next scan it can say `searching` for a few minutes |
 | Seerr answers "unknown title" and "TMDB is down" alike | Both are `seerr_error` |
+| Arrivals come from Seerr's own look at the library, every five minutes by default | A title can be `available` a few minutes before its arrival is told |
 | Titles of "Popular on …" come in the language set in Seerr, not in `language` | Seerr's parameter of that name filters by original language instead |
 | Digital release dates come from TMDB | Often missing for films that have only just been announced |
 | The app decides about kids' profiles | Seerr knows no age limits. Foyarr does not ask the plugin in a kids' profile; `trends` only names titles the Jellyfin user may see. |
 | Seerr before 3.2 knows only the day's mixed trends, before 3.3 no direct look-up of a Jellyfin user | The plugin gets along without both. Jellyseerr before 3.0 was not looked at. |
+| Seerr before 3.2 does not write down when a request was finished | The plugin takes the date of the film's file and the last change of the seasons instead. An arrival can be missed if the file is older than `since`. |
 
 ## Changes
 
 | Date | Change |
 |---|---|
 | 2026-12-28 | First version of `v1` |
+| 2026-12-28 | Made clearer while building the plugin; no field, value or code changed: declined requests do not count for `requestedByMe`; TV showings of films count as `digital`; `release.region` can be `null` for films; when a season is not `requestable`; two more limits about arrivals |

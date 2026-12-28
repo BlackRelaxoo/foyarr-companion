@@ -38,6 +38,13 @@ endpoints of `docs/API.md` under Jellyfin's own authentication.
 dotnet build -c Release && dotnet test -c Release
 ```
 
+- After changes to the plugin, its packaging or the tests in `tests/FoyarrCompanion.ServerTests`, also try the
+  package in a real Jellyfin (needs Docker; without the variable that test is skipped):
+
+```bash
+python3 tools/release.py package --out dist && python3 tools/release.py manifest --entries dist --out dist/manifest.json && COMPANION_TEST_JELLYFIN=jellyfin/jellyfin:12.4 dotnet test --project tests/FoyarrCompanion.ServerTests -c Release
+```
+
 - If CI is red, fixing it comes first. Never skip or weaken a test to get it green.
 - Keep pushes and GitHub Actions runs few: check locally first, collect small commits and push them
   together.
