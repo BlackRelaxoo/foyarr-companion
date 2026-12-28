@@ -153,7 +153,37 @@ public sealed class SeerrClient(
             }
         }
 
-        return new(all.Values.OrderByDescending(r => r.Id).ToList(), seerrTime);
+        return new(WithTimes(all.Values.OrderByDescending(r => r.Id)), seerrTime);
+    }
+
+    /// <summary>
+    /// Before 3.2 Seerr does not write down when a request changed: a finished one still has the time it was made.
+    /// The next best is when the film was added or a season was last completed. The latter is about the whole
+    /// series, so only the newest request for it gets that time; older ones would seem to arrive again.
+    /// </summary>
+    private static List<SeerrRequest> WithTimes(IEnumerable<SeerrRequest> newestFirst)
+    {
+        var seen = new HashSet<(TitleType?, int?, bool)>();
+        var requests = new List<SeerrRequest>();
+        foreach (var request in newestFirst)
+        {
+            var isNewest = seen.Add((request.TitleType, request.Media?.TmdbId, request.Is4k));
+            var better = request.TitleType == TitleType.Movie ? request.Media?.MediaAddedAt
+                : isNewest ? request.Media?.LastSeasonChange
+                : null;
+            DateTimeOffset? Time(RequestStatus status, DateTimeOffset? updated)
+                => status == RequestStatus.Completed && better > updated && updated - request.CreatedAt < TimeSpan.FromSeconds(1)
+                    ? better
+                    : updated;
+
+            requests.Add(request with
+            {
+                UpdatedAt = Time(request.Status, request.UpdatedAt),
+                Seasons = request.Seasons?.Select(s => s with { UpdatedAt = Time(s.Status, s.UpdatedAt) }).ToList(),
+            });
+        }
+
+        return requests;
     }
 
     public async Task<SeerrTitle> GetTitleAsync(TitleType type, int tmdbId, string language, CancellationToken cancellationToken)

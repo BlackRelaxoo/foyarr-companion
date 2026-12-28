@@ -35,6 +35,9 @@ public sealed class FakeSeerrServer : IAsyncDisposable
 
     public Version Version { get; set; } = new(3, 5, 2);
 
+    /// <summary>Before 3.2 "updatedAt" stays at the time something was made (seen with a real 3.0.0).</summary>
+    private bool KeepsTimes => Version >= new Version(3, 2);
+
     public bool CacheImages { get; set; } = true;
 
     public bool PartialRequestsEnabled { get; set; } = true;
@@ -160,7 +163,7 @@ public sealed class FakeSeerrServer : IAsyncDisposable
         foreach (var request in Requests.Where(r => r.Media == media && !r.Is4k && r.Status is 2 or 4))
         {
             request.Status = 5;
-            request.UpdatedAt = now;
+            request.UpdatedAt = KeepsTimes ? now : request.UpdatedAt;
         }
     }
 
@@ -173,7 +176,8 @@ public sealed class FakeSeerrServer : IAsyncDisposable
         if (season.Status != status)
         {
             season.Status = status;
-            season.UpdatedAt = now;
+            season.UpdatedAt = KeepsTimes || season.UpdatedAt == default ? now : season.UpdatedAt;
+            media.LastSeasonChange = status == 5 ? now : media.LastSeasonChange;
         }
 
         foreach (var request in Requests.Where(r => r.Media == media && !r.Is4k))
@@ -181,13 +185,13 @@ public sealed class FakeSeerrServer : IAsyncDisposable
             foreach (var asked in request.Seasons.Where(s => s.Number == number && status == 5 && s.Status == 2))
             {
                 asked.Status = 5;
-                asked.UpdatedAt = now;
+                asked.UpdatedAt = KeepsTimes ? now : asked.UpdatedAt;
             }
 
             if (request.Seasons.Count > 0 && request.Seasons.All(s => s.Status == 5) && request.Status == 2)
             {
                 request.Status = 5;
-                request.UpdatedAt = now;
+                request.UpdatedAt = KeepsTimes ? now : request.UpdatedAt;
             }
         }
 
@@ -552,6 +556,7 @@ public sealed class FakeSeerrServer : IAsyncDisposable
             ["status"] = media.Status,
             ["status4k"] = media.Status4k,
             ["mediaAddedAt"] = media.AddedAt,
+            ["lastSeasonChange"] = media.LastSeasonChange,
             ["downloadStatus"] = media.Downloads.Select(Download).ToList(),
             ["downloadStatus4k"] = media.Downloads4k.Select(Download).ToList(),
         };

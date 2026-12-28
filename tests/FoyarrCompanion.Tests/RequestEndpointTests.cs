@@ -330,6 +330,31 @@ public class RequestEndpointTests
     }
 
     [Fact]
+    public async Task ArrivalsWorkWithASeerrThatDoesNotKeepTimes()
+    {
+        await using var host = await CompanionHost.StartAsync();
+        host.Seerr.Version = new(3, 1, 0);
+        var film = host.Seerr.AddTitle(Shows.OldFilm());
+        var show = host.Seerr.AddTitle(Shows.Series());
+        host.Seerr.AddRequest(host.Sam, film, 2);
+        var first = host.Seerr.AddRequest(host.Sam, show, 2, false, 1).Id;
+        host.Time.Advance(TimeSpan.FromHours(1));
+        host.Seerr.Arrive(film);
+        host.Seerr.ArriveSeason(show, 1, 5);
+        var items = Items(await host.GetJsonAsync("/v1/arrivals?since=2026-12-28T12:30:00Z"));
+        Assert.Equal(["42", $"{first}-1"], items.Select(i => (string?)i["key"]));
+        Assert.Equal("2026-12-28T13:00:00Z", (string?)Items(await host.GetJsonAsync("/v1/requests"))[1]["availableAt"]);
+
+        // Months later another season: the first one must not arrive again.
+        host.Time.Advance(TimeSpan.FromDays(60));
+        var second = host.Seerr.AddRequest(host.Sam, show, 2, false, 2).Id;
+        host.Time.Advance(TimeSpan.FromHours(1));
+        host.Seerr.ArriveSeason(show, 2, 5);
+        items = Items(await host.GetJsonAsync("/v1/arrivals?since=2027-02-26T00:00:00Z"));
+        Assert.Equal([$"{second}-2"], items.Select(i => (string?)i["key"]));
+    }
+
+    [Fact]
     public async Task ArrivalsGoBackNinetyDaysAtMost()
     {
         await using var host = await CompanionHost.StartAsync();

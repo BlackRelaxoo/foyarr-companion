@@ -78,6 +78,8 @@ public sealed class FakeMedia
 
     public DateTimeOffset? AddedAt { get; set; }
 
+    public DateTimeOffset? LastSeasonChange { get; set; }
+
     public List<FakeDownload> Downloads { get; } = [];
 
     public List<FakeDownload> Downloads4k { get; } = [];

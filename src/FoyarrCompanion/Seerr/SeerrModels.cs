@@ -187,6 +187,10 @@ public sealed record SeerrMedia
     [JsonConverter(typeof(LenientTime))]
     public DateTimeOffset? MediaAddedAt { get; init; }
 
+    /// <summary>When Seerr last found another season complete.</summary>
+    [JsonConverter(typeof(LenientTime))]
+    public DateTimeOffset? LastSeasonChange { get; init; }
+
     public IReadOnlyList<SeerrDownload>? DownloadStatus { get; init; }
 
     public IReadOnlyList<SeerrDownload>? DownloadStatus4k { get; init; }
