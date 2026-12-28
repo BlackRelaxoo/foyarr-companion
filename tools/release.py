@@ -83,7 +83,7 @@ def package(out, url):
 
 
 def manifest(entries, out):
-    versions = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(entries.rglob("*.json"))]
+    versions = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(entries.rglob("manifest-entry.json"))]
     versions.sort(key=lambda v: [int(n) for n in v["version"].split(".")], reverse=True)
     numbers = [v["version"] for v in versions]
     if len(set(numbers)) != len(numbers):

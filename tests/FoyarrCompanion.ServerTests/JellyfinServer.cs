@@ -11,7 +11,7 @@ namespace FoyarrCompanion.ServerTests;
 /// <summary>
 /// A real Jellyfin in a throwaway container, with a small library, two people and the packaged plugin, installed
 /// from a plugin repository just as an admin does it. Needs Docker and the name of an image:
-/// COMPANION_TEST_JELLYFIN=jellyfin/jellyfin:12.4. The zip comes from "tools/release.py package --out dist".
+/// COMPANION_TEST_JELLYFIN=jellyfin/jellyfin:12.4. Zip and manifest come from tools/release.py, as in a release.
 /// </summary>
 public sealed class JellyfinServer : IAsyncLifetime
 {
@@ -271,19 +271,11 @@ public sealed class JellyfinServer : IAsyncLifetime
 
         var package = Environment.GetEnvironmentVariable("COMPANION_TEST_PACKAGE") ?? Path.Combine(Root(), "dist");
         var zip = Directory.GetFiles(package, "*.zip").Single();
-        var entry = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(package, "manifest-entry.json")))!;
-        entry["sourceUrl"] = $"{SeerrAddress}/plugin/{Path.GetFileName(zip)}";
-        PluginVersion = (string)entry["version"]!;
-        var manifest = new JsonArray(new JsonObject
-        {
-            ["guid"] = "6a1f1c0e-5d5b-4b7e-9d0a-3c1f7e2b8a46",
-            ["name"] = "Foyarr Companion",
-            ["overview"] = "Test",
-            ["description"] = "Test",
-            ["owner"] = "Test",
-            ["category"] = "General",
-            ["versions"] = new JsonArray(entry),
-        }).ToJsonString();
+        var published = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(package, "manifest.json")))!;
+        var version = published[0]!["versions"]!.AsArray().Single()!;
+        version["sourceUrl"] = $"{SeerrAddress}/plugin/{Path.GetFileName(zip)}";
+        PluginVersion = (string)version["version"]!;
+        var manifest = published.ToJsonString();
         Seerr.Trouble = context => context.Request.Path.Value switch
         {
             "/plugin/manifest.json" => Results.Text(manifest, "application/json"),

@@ -57,7 +57,7 @@ const texts = {
         testing: 'Seerr wird gefragt …',
         inSeerrTitle: 'In Seerr selbst',
         inSeerrUsers: 'Importiere deine Jellyfin-Benutzer (Benutzer → Jellyfin-Benutzer importieren). Wer dort fehlt, kann nichts anfragen, und Anfragen zählen immer für die Person, die sie stellt.',
-        inSeerrImages: 'Schalte „Bild-Caching aktivieren“ ein (Einstellungen → Allgemein). Ohne sie gibt es keine Poster.',
+        inSeerrImages: 'Schalte „Bild-Caching aktivieren“ ein (Einstellungen → Allgemein). Ohne das gibt es keine Poster.',
         inSeerrScan: 'Schalte bei jedem Radarr- und Sonarr-Server „Scannen aktivieren“ ein (Einstellungen → Dienste). Ohne das gibt es keinen Download-Fortschritt.',
         cacheTitle: 'Wie lange Antworten behalten werden',
         cacheHelp: 'Länger heißt weniger Arbeit für Seerr, kürzer heißt, dass Neues früher erscheint. Die Vorgaben passen für die meisten.',
