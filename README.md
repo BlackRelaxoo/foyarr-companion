@@ -11,8 +11,8 @@ request is, be told when it is here, and rows such as "Coming soon".
 - **Requests count for the person who makes them,** with their permissions, approval rules and quota in Seerr.
 - Radarr and Sonarr are never contacted; progress comes from Seerr.
 
-> **An early test version.** It was tried with a real Jellyfin and a real Seerr in a test network, but not yet
-> on a server in daily use.
+> **An early version.** It is installed and connected on a real server. Searching and requesting were only tried in
+> a test network so far, because no released version of Foyarr can do it yet.
 
 ## What you need
 
@@ -34,7 +34,8 @@ request is, be told when it is here, and rows such as "Coming soon".
 3. Go back to **Plugins**, open **Foyarr Companion** (under "Available") and install it.
 4. Restart Jellyfin.
 
-New versions then appear in the same place. Jellyfin shows them as four numbers: `0.1.0.1` is `0.1.0-alpha.1`.
+Jellyfin finds new versions by itself; they start to work after a restart, and the settings stay. It shows versions
+as four numbers: `0.1.0.1000` is `0.1.0`, and `0.1.0.1` was `0.1.0-alpha.1`.
 
 ## Set up
 

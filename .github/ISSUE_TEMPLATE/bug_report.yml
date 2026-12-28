@@ -46,7 +46,7 @@ body:
     attributes:
       label: Version of the plugin
       description: In Jellyfin under Dashboard → Plugins.
-      placeholder: 0.1.0.1
+      placeholder: 0.1.0.1000
     validations:
       required: true
   - type: input

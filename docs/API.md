@@ -1,8 +1,8 @@
 # The API between Foyarr and Foyarr Companion
 
 **Contract version 1.** The plugin answers as described here. It was tried with Jellyfin 12.4 and with Seerr
-3.0.0 and 3.5.2 in a test network, not yet on a real server. What Seerr cannot deliver is listed under
-[Limits](#limits-the-app-should-know).
+3.0.0 and 3.5.2 in a test network. On a real server it is installed and connected, but no app has used these
+endpoints there yet. What Seerr cannot deliver is listed under [Limits](#limits-the-app-should-know).
 
 | Foyarr function | Endpoint |
 |---|---|
