@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** phase 2 is built. **Wait for the owner:** switch on GitHub Pages, press the release button for
-`0.1.0-alpha.1`, install it on the real server, say what works.
+**Now:** `0.1.0-alpha.1` is released (2026-12-28). **Wait for the owner:** install it on the real server and go
+through "Please test" in the [release notes](releases/v0.1.0-alpha.1.md).
 
 | Phase | Content | State |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Plugin in Jellyfin | Real Jellyfin 12.4 in a container, on every push: installed from the manifest, settings, sign-in, library, restart, switched off | Large libraries; versions after 12.4; Windows |
 | Seerr | Real Seerr 3.5.2 and 3.0.0 by hand (2026-12-28): a request from asking to arriving, declining, quota, rights, blocklist, seasons, rows, pictures. TMDB, Radarr and Sonarr were stand-ins. | Real TMDB data, real downloads, 4K, a Seerr with many users, versions in between |
 | Settings page | Chromium, English and German, in Jellyfin 12.4 | Other browsers, phones |
-| Release workflow | Its steps one by one here, and the package in Jellyfin | The workflow itself: it has never run, and nothing has been on GitHub Pages |
+| Release workflow | Ran for `0.1.0-alpha.1`. The published files were downloaded again: checksums right, and that zip works in a real Jellyfin 12.4 in a container. | An update from one released version to the next |
 | Foyarr | — | There is no version of the app that uses the plugin |
 
 ## Phase 2: the plugin
@@ -28,14 +28,14 @@
 5. [x] Test in a real Jellyfin 12.4 in a container, in CI
 6. [x] Release workflow (button): zip, checksum, GitHub release, plugin manifest on GitHub Pages
 7. [x] README for users, `SECURITY.md`, bug form, notes for the first release
-8. [ ] The owner: GitHub Pages, release button, test on the real server
-9. [ ] `0.1.0` after the owner has confirmed it on the real server
+8. [x] The owner: GitHub Pages and the release button for `0.1.0-alpha.1`
+9. [ ] The owner: test on the real server
+10. [ ] `0.1.0` after the owner has confirmed it on the real server
 
 Steps only the owner can do:
 
-1. Settings → Pages → Source: **GitHub Actions**. Once, before the first release; the workflow checks it.
-2. Actions → Release → **Run workflow**, on `main`.
-3. Install the plugin as in the README and go through "Please test" in the release notes.
+1. Install the plugin as in the README and go through "Please test" in the release notes.
+2. For every release: Actions → Release → **Run workflow**, on `main`.
 
 ## Decisions
 
