@@ -1,0 +1,6 @@
+<Project>
+  <Target Name="CheckCompanionVersion" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(CompanionVersionValid)' != 'True'"
+           Text="The file VERSION holds '$(CompanionVersion)'. Allowed are 1.2.3, 1.2.3-alpha.1, -beta.1 and -rc.1, with 1 to 99 at the end." />
+  </Target>
+</Project>

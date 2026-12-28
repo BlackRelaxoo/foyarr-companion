@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FoyarrCompanion/FoyarrCompanion.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FoyarrCompanion.FakeSeerr/FoyarrCompanion.FakeSeerr.csproj" />
+    <Project Path="tests/FoyarrCompanion.Tests/FoyarrCompanion.Tests.csproj" />
+    <Project Path="tests/FoyarrCompanion.ServerTests/FoyarrCompanion.ServerTests.csproj" />
+  </Folder>
+</Solution>

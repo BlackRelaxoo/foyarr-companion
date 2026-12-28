@@ -1,0 +1,46 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- A new advisory for one of Jellyfin's own dependencies must be seen, but must not break the build. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Authors>BlackRelaxoo</Authors>
+    <Company>BlackRelaxoo</Company>
+    <Product>Foyarr Companion</Product>
+    <Copyright>GPL-3.0-only</Copyright>
+    <RepositoryUrl>https://github.com/BlackRelaxoo/foyarr-companion</RepositoryUrl>
+  </PropertyGroup>
+
+  <!--
+    The version lives in the file VERSION only. Jellyfin compares plugin versions as a.b.c.d and knows no
+    "alpha", so the fourth number says how far a version is on its way:
+    0.1.0-alpha.3 = 0.1.0.3, 0.1.0-beta.3 = 0.1.0.103, 0.1.0-rc.3 = 0.1.0.203, 0.1.0 = 0.1.0.1000.
+  -->
+  <PropertyGroup>
+    <CompanionVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</CompanionVersion>
+    <CompanionVersionPattern>^(\d+\.\d+\.\d+)(?:-(alpha|beta|rc)\.([1-9]\d?))?$</CompanionVersionPattern>
+    <CompanionVersionValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(CompanionVersion)', '$(CompanionVersionPattern)'))</CompanionVersionValid>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CompanionVersionValid)' == 'True'">
+    <_VersionCore>$([System.Text.RegularExpressions.Regex]::Replace('$(CompanionVersion)', '-.*$', ''))</_VersionCore>
+    <_VersionStage>$([System.Text.RegularExpressions.Regex]::Replace('$(CompanionVersion)', '^[^-]*-?([a-z]*).*$', '$1'))</_VersionStage>
+    <_VersionStep>$([System.Text.RegularExpressions.Regex]::Replace('$(CompanionVersion)', '^.*[a-z]\.', ''))</_VersionStep>
+    <_VersionFourth Condition="'$(_VersionStage)' == ''">1000</_VersionFourth>
+    <_VersionFourth Condition="'$(_VersionStage)' == 'alpha'">$(_VersionStep)</_VersionFourth>
+    <_VersionFourth Condition="'$(_VersionStage)' == 'beta'">$([MSBuild]::Add(100, $(_VersionStep)))</_VersionFourth>
+    <_VersionFourth Condition="'$(_VersionStage)' == 'rc'">$([MSBuild]::Add(200, $(_VersionStep)))</_VersionFourth>
+    <JellyfinPluginVersion>$(_VersionCore).$(_VersionFourth)</JellyfinPluginVersion>
+    <Version>$(CompanionVersion)</Version>
+    <AssemblyVersion>$(JellyfinPluginVersion)</AssemblyVersion>
+    <FileVersion>$(JellyfinPluginVersion)</FileVersion>
+    <InformationalVersion>$(CompanionVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>
