@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- The plugin leaves Jellyfin's libraries out; to run it outside Jellyfin they are needed. -->
+    <PackageReference Include="Jellyfin.Controller" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FoyarrCompanion\FoyarrCompanion.csproj" />
+    <ProjectReference Include="..\FoyarrCompanion.FakeSeerr\FoyarrCompanion.FakeSeerr.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
