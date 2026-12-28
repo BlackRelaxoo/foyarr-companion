@@ -1,0 +1,126 @@
+name: Release
+
+# Started only by the owner, with the button "Run workflow" on main. It builds the version in the file
+# VERSION, tries the very package it will publish in a real Jellyfin, and only then creates the tag and the
+# GitHub release. After that it publishes Jellyfin's plugin manifest, made from the entries of all releases, at
+# https://blackrelaxoo.github.io/foyarr-companion/manifest.json
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  release:
+    name: Package and GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check branch, tag, changelog, release notes and Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          TAG="v${VERSION}"
+          NOTES="docs/releases/v${VERSION}.md"
+          [ "$GITHUB_REF" = "refs/heads/main" ] || fail "Releases are built from main. Choose main when you press \"Run workflow\"."
+          if REF=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --jq '.object.sha' 2>&1); then
+            # Only a re-run on the same commit may find its own tag without a release.
+            if [ "$REF" != "$GITHUB_SHA" ] || gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              fail "Tag ${TAG} exists already. Set a new version in VERSION (with changelog and release notes) first; a published tag is never moved."
+            fi
+          elif ! grep -q "HTTP 404" <<< "$REF"; then
+            fail "Could not check whether tag ${TAG} exists: ${REF}"
+          fi
+          [ -s "$NOTES" ] || fail "Release notes ${NOTES} are missing."
+          grep -qF "## [${VERSION}]" CHANGELOG.md || fail "CHANGELOG.md has no entry for ${VERSION}."
+          PAGES=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type' 2>&1) || true
+          [ "$PAGES" = "workflow" ] || fail "GitHub Pages is not ready: open Settings, Pages, and choose \"GitHub Actions\" as the source. Then start this workflow again."
+          { echo "VERSION=${VERSION}"; echo "TAG=${TAG}"; echo "NOTES=${NOTES}"; } >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build and package
+        run: |
+          dotnet build -c Release
+          python3 tools/release.py package --out dist
+          python3 tools/release.py manifest --entries dist --out dist/manifest.json
+
+      - name: All tests, also with this package in a real Jellyfin
+        env:
+          COMPANION_TEST_JELLYFIN: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+        run: |
+          docker pull --quiet "$COMPANION_TEST_JELLYFIN"
+          dotnet test -c Release --no-build
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=()
+          case "$VERSION" in *-*) PRERELEASE=(--prerelease) ;; esac
+          # The tag is created now, on the commit that was built, so a failed build leaves no tag.
+          gh release create "$TAG" \
+            "dist/foyarr-companion-${VERSION}.zip" \
+            "dist/foyarr-companion-${VERSION}.zip.sha256" \
+            dist/manifest-entry.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Foyarr Companion ${VERSION}" \
+            --notes-file "$NOTES" \
+            "${PRERELEASE[@]}"
+
+  # A job of its own: if only this one fails, "Re-run failed jobs" repeats it without a second release.
+  manifest:
+    name: Plugin manifest on GitHub Pages
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}manifest.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the entries of all releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName' > tags.txt
+          while read -r tag; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern manifest-entry.json --dir "entries/${tag}"
+          done < tags.txt
+          python3 tools/release.py manifest --entries entries --out site/manifest.json
+          # Never publish a manifest without the version that was just released.
+          grep -qF "/v$(tr -d '[:space:]' < VERSION)/" site/manifest.json
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
