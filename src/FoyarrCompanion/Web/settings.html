@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Foyarr Companion</title>
+</head>
+<body>
+<div id="FoyarrCompanionPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button" data-controller="__plugin/FoyarrCompanionSettings.js">
+    <div data-role="content">
+        <div class="content-primary">
+            <form class="fcForm">
+                <h2 class="sectionTitle">Foyarr Companion</h2>
+                <p data-text="intro"></p>
+
+                <h3 data-text="seerrTitle"></h3>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcAddress" data-text="address"></label>
+                    <input is="emby-input" type="text" id="fcAddress" autocomplete="off" spellcheck="false"
+                           inputmode="url" placeholder="http://seerr.example.com:5055" />
+                    <div class="fieldDescription" data-text="addressHelp"></div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcKey" data-text="key"></label>
+                    <input is="emby-input" type="password" id="fcKey" autocomplete="new-password" spellcheck="false" />
+                    <div class="fieldDescription" data-text="keyHelp"></div>
+                    <div class="fieldDescription fcKeyState" role="status"></div>
+                </div>
+                <button is="emby-button" type="button" class="raised block emby-button fcTest">
+                    <span data-text="test"></span>
+                </button>
+                <div class="fcResult" role="status" aria-live="polite" style="margin: 1em 0; white-space: pre-line;"></div>
+
+                <h3 data-text="inSeerrTitle"></h3>
+                <ul>
+                    <li data-text="inSeerrUsers"></li>
+                    <li data-text="inSeerrImages"></li>
+                    <li data-text="inSeerrScan"></li>
+                </ul>
+
+                <h3 data-text="cacheTitle"></h3>
+                <p data-text="cacheHelp"></p>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcProgress" data-text="progress"></label>
+                    <input is="emby-input" type="number" id="fcProgress" min="5" max="30" step="1" required />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcSearch" data-text="search"></label>
+                    <input is="emby-input" type="number" id="fcSearch" min="1" max="60" step="1" required />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcRows" data-text="rows"></label>
+                    <input is="emby-input" type="number" id="fcRows" min="5" max="60" step="1" required />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcTitles" data-text="titles"></label>
+                    <input is="emby-input" type="number" id="fcTitles" min="1" max="168" step="1" required />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="fcTrends" data-text="trends"></label>
+                    <input is="emby-input" type="number" id="fcTrends" min="1" max="24" step="1" required />
+                </div>
+
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                    <span data-text="save"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

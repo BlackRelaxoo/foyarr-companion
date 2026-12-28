@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>FoyarrCompanion</AssemblyName>
+    <RootNamespace>FoyarrCompanion</RootNamespace>
+    <Description>Lets the Foyarr TV app reach Seerr through Jellyfin.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Jellyfin brings these itself: they are needed to compile and must not be in the plugin's folder. -->
+    <PackageReference Include="Jellyfin.Controller" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Web\settings.html" LogicalName="FoyarrCompanion.Web.settings.html" />
+    <EmbeddedResource Include="Web\settings.js" LogicalName="FoyarrCompanion.Web.settings.js" />
+    <InternalsVisibleTo Include="FoyarrCompanion.Tests" />
+  </ItemGroup>
+</Project>
